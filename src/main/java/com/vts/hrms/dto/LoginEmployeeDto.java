@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Set;
+
 @Data
 @NoArgsConstructor
 public class LoginEmployeeDto {
@@ -26,13 +28,19 @@ public class LoginEmployeeDto {
     private String hindiSalutation;
     private String hindiEmpName;
     private String hindiEmpDesigName;
+    private Set<String> roles;
+    private Set<String> hindiRoles;
 
-    public LoginEmployeeDto(Long empId, String roleName, Long loginId, Long roleId,String hindiRoleName) {
+    private String username;
+
+
+    public LoginEmployeeDto(Long empId, String roleName, Long loginId, Long roleId,String hindiRoleName, String username) {
         this.empId = empId;
         this.roleName = roleName;
         this.loginId = loginId;
         this.roleId = roleId;
         this.hindiRoleName = hindiRoleName;
+        this.username = username;
     }
 
 }

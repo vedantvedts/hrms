@@ -69,6 +69,10 @@ public class JwtUtil {
             claims.put("isDirector", true);
         }if (roles.contains(new SimpleGrantedAuthority("ROLE_DIR_CH"))) {
             claims.put("isDirectorCh", true);
+        }if (roles.contains(new SimpleGrantedAuthority("ROLE_ASSOCIATE_DIRECTOR"))) {
+            claims.put("isAssociateDirector", true);
+        }if (roles.contains(new SimpleGrantedAuthority("ROLE_AD"))) {
+            claims.put("isAd", true);
         }
 
 
@@ -143,8 +147,12 @@ public class JwtUtil {
         if (Boolean.TRUE.equals(claims.get("isAdm3", Boolean.class))) roles.add(new SimpleGrantedAuthority("ROLE_ADM3"));
         if (Boolean.TRUE.equals(claims.get("isSeuHead", Boolean.class))) roles.add(new SimpleGrantedAuthority("ROLE_SEU_HEAD"));
         if (Boolean.TRUE.equals(claims.get("isIso", Boolean.class))) roles.add(new SimpleGrantedAuthority("ROLE_ISO"));
+        if (Boolean.TRUE.equals(claims.get("isAssociateDirector", Boolean.class))) roles.add(new SimpleGrantedAuthority("ROLE_ASSOCIATE_DIRECTOR"));
+        if (Boolean.TRUE.equals(claims.get("isAd", Boolean.class))) roles.add(new SimpleGrantedAuthority("ROLE_AD"));
+        if (Boolean.TRUE.equals(claims.get("isVtcInCharge", Boolean.class))) roles.add(new SimpleGrantedAuthority("ROLE_VTC_INCHARGE"));
+        if (Boolean.TRUE.equals(claims.get("isMtg", Boolean.class))) roles.add(new SimpleGrantedAuthority("ROLE_MTG"));
 
-        return roles;
+        return roles.isEmpty() ? null : roles;
     }
 
 
