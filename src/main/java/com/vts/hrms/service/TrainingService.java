@@ -481,7 +481,8 @@ public class TrainingService {
     private static final Set<String> ADMIN_ROLES = Set.of(
             "ROLE_ADMIN", "ROLE_AD_HRT", "ROLE_SA_HRT",
             "ROLE_DIRECTOR", "ROLE_CAG_DIV", "ROLE_TCG_DIV",
-            "ROLE_SM_HRT", "ROLE_DIR_CH"
+            "ROLE_SM_HRT", "ROLE_DIR_CH", "ROLE_ASSOCIATE_DIRECTOR",
+            "ROLE_AD"
     );
 
     private List<Requisition> fetchRequisitions(

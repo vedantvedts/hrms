@@ -1,11 +1,11 @@
 package com.vts.hrms.service;
 
 import com.vts.hrms.dto.*;
-import com.vts.hrms.entity.SignAuthRole;
-import com.vts.hrms.entity.SignRoleAuthority;
+import com.vts.hrms.entity.*;
 import com.vts.hrms.mapper.SignAuthRoleMapper;
 import com.vts.hrms.mapper.SignRoleAuthorityMapper;
 import com.vts.hrms.repository.LoginRepository;
+import com.vts.hrms.repository.RoleRepository;
 import com.vts.hrms.repository.SignAuthRoleRepository;
 import com.vts.hrms.repository.SignRoleAuthorityRepository;
 import com.vts.hrms.util.CommonUtil;
@@ -19,10 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -44,8 +41,9 @@ public class MasterService {
     private final SignAuthRoleMapper signAuthRoleMapper;
     private final SignRoleAuthorityMapper signRoleAuthorityMapper;
     private final MasterCacheService masterCacheService;
+    private final RoleRepository roleRepository;
 
-    public MasterService(MasterClientService masterClient, LoginRepository loginRepository, SignAuthRoleRepository signAuthRoleRepository, SignRoleAuthorityRepository signRoleAuthorityRepository, SignAuthRoleMapper signAuthRoleMapper, SignRoleAuthorityMapper signRoleAuthorityMapper, MasterCacheService masterCacheService) {
+    public MasterService(MasterClientService masterClient, LoginRepository loginRepository, SignAuthRoleRepository signAuthRoleRepository, SignRoleAuthorityRepository signRoleAuthorityRepository, SignAuthRoleMapper signAuthRoleMapper, SignRoleAuthorityMapper signRoleAuthorityMapper, MasterCacheService masterCacheService, RoleRepository roleRepository) {
         this.masterClient = masterClient;
         this.loginRepository = loginRepository;
         this.signAuthRoleRepository = signAuthRoleRepository;
@@ -53,6 +51,7 @@ public class MasterService {
         this.signAuthRoleMapper = signAuthRoleMapper;
         this.signRoleAuthorityMapper = signRoleAuthorityMapper;
         this.masterCacheService = masterCacheService;
+        this.roleRepository = roleRepository;
     }
 
     @Cacheable(value = "designationList")
@@ -67,10 +66,25 @@ public class MasterService {
         return masterClient.getDivisionMaster(xApiKey);
     }
 
+    @Transactional(readOnly = true)
     public LoginEmployeeDto getEmployeeByUsername(String username) {
         log.info("Fetching employee with username {}", username);
 
         LoginEmployeeDto dto = loginRepository.findByUserName(username);
+        Login login = loginRepository.findByUsernameAndIsActive(username, 1);
+
+        Set<String> roles = login.getRoleSecurity().stream()
+                .map(RoleSecurity::getRoleName)
+                .collect(Collectors.toSet());
+
+        Set<String> hindiRoles = roleRepository.findAll().stream()
+                .filter(role -> roles.contains(role.getRoleName()))
+                .map(Role::getHindiRoleName)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        dto.setRoles(roles);
+        dto.setHindiRoles(hindiRoles);
 
         List<EmployeeDTO> employeeList = masterClient.getEmployeeMasterList(xApiKey);
 

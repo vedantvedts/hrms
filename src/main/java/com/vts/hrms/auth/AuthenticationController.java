@@ -2,9 +2,7 @@ package com.vts.hrms.auth;
 
 import com.vts.hrms.cfg.JwtUtil;
 import com.vts.hrms.entity.Login;
-import com.vts.hrms.entity.Role;
 import com.vts.hrms.repository.LoginRepository;
-import com.vts.hrms.repository.RoleRepository;
 import com.vts.hrms.service.MasterClientService;
 import com.vts.hrms.util.ErrorResponse;
 import feign.FeignException;
@@ -16,7 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -28,7 +25,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RestController
 public class AuthenticationController {
@@ -48,9 +44,6 @@ public class AuthenticationController {
 
     @Autowired
     private JwtUtil jwtUtil;
-
-    @Autowired
-    private RoleRepository roleRepository;
 
     @Autowired
     private MasterClientService masterClientService;
@@ -178,11 +171,8 @@ public class AuthenticationController {
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
             String token = jwtUtil.generateToken(userDetails);
 
-            Set<String> roles = getRoles(userDetails);
-            Set<String> hindiRoles = getHindiRoles(roles);
-
             assert body != null;
-            return ResponseEntity.ok(new AuthenticationResponse(token, roles, hindiRoles, body.getErrorCode()));
+            return ResponseEntity.ok(new AuthenticationResponse(token, body.getErrorCode()));
 
         } catch (FeignException e) {
             log.warn(
@@ -237,9 +227,6 @@ public class AuthenticationController {
 
             String token = jwtUtil.generateToken(userDetails);
 
-            Set<String> roles = getRoles(userDetails);
-            Set<String> hindiRoles = getHindiRoles(roles);
-
             Login login = loginRepository.findByUsernameAndIsActive(username, 1);
             if (login == null) {
                 log.warn("Login attempt failed: username '{}' not found.", username);
@@ -255,8 +242,6 @@ public class AuthenticationController {
             return ResponseEntity.ok(
                     new AuthenticationResponse(
                             token,
-                            roles,
-                            hindiRoles,
                             isDefaultPassword ? "DEFAULT_PASSWORD" : "AUTHENTICATED"
                     )
             );
@@ -309,23 +294,6 @@ public class AuthenticationController {
                     "Something went wrong while signing you in. Please try again later."
             );
         }
-    }
-
-    private Set<String> getRoles(UserDetails userDetails) {
-        return userDetails.getAuthorities()
-                .stream()
-                .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toSet());
-    }
-
-    private Set<String> getHindiRoles(Set<String> roles) {
-        List<Role> roleList = roleRepository.findAll();
-
-        return roleList.stream()
-                .filter(role -> roles.contains(role.getRoleName()))
-                .map(Role::getHindiRoleName)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
     }
 
     private ResponseEntity<ErrorResponse> error(
